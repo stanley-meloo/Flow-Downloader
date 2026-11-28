@@ -153,8 +153,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Linux AppImage: linuxdeploy's own (old) "strip" fails on libraries
+          # built with a newer toolchain (e.g. the PipeWire PPA ones) — skip
+          # stripping (the libraries are already release builds).
+          NO_STRIP: ${{ runner.os == 'Linux' && 'true' || '' }}
         with:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           releaseBody: ${{ steps.notes.outputs.body }}
           # Updater artifacts (.sig + latest.json) only when the signing key exists.
-          args: --target ${{ matrix.target }} ${{ env.HAS_UPDATER_KEY == 'true' && '--config src-tauri/tauri.updater.conf.json' || '' }}
+          args: --target ${{ matrix.target }} ${{ env.HAS_UPDATER_KEY == 'true' && '--config src-tauri/tauri.updater.conf.json' || '' }} ${{ runner.os == 'Linux' && '--verbose' || '' }}
