@@ -104,6 +104,11 @@ jobs:
             pkg-config libclang-dev libxcb1-dev libxrandr-dev libdbus-1-dev \
             libpipewire-0.3-dev libspa-0.2-dev libwayland-dev libegl-dev libgbm-dev xz-utils unzip \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+          # The AppImage bundles every GStreamer plugin found on the system
+          # (video wallpapers). The WebRTC audio one (echo cancelling for calls,
+          # unused here) needs a library the PipeWire PPA replaced, and
+          # linuxdeploy stops when it can't find it: leave that plugin out.
+          sudo rm -f /usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstwebrtcdsp.so
 
       # The committed Windows / macOS yt-dlp gets old between releases (sites
       # change; an old engine fails with 403 errors): ship the latest one.
