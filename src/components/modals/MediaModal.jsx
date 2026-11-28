@@ -563,7 +563,7 @@ export default function MediaModal({
                         {titleBlock(true)}
                         <div className="text-[12px] text-zinc-200 mt-0.5 truncate drop-shadow">
                           {mediaData.uploader ? `${mediaData.uploader} · ` : ''}
-                          <span className={`font-mono ${titleChanged || trimActive ? 'text-(--accent)' : ''}`}>{fileNamePreview}</span>
+                          <span className="font-mono text-white">{fileNamePreview}</span>
                         </div>
                       </div>
                     )}
@@ -602,7 +602,7 @@ export default function MediaModal({
             {/* Filename preview (shows the "_" for spaces rule) */}
             <div className="text-[12px] text-zinc-300 mt-1 truncate pr-8">
               {t('media_modal.file_name', { defaultValue: 'File name' })}:{' '}
-              <span className={`font-mono transition-colors duration-300 ${titleChanged ? 'text-(--accent)' : 'text-zinc-300'}`}>{fileNamePreview}</span>
+              <span className={`font-mono transition-colors duration-300 ${titleChanged ? 'text-white' : 'text-zinc-300'}`}>{fileNamePreview}</span>
             </div>
           </div>
           </motion.div>

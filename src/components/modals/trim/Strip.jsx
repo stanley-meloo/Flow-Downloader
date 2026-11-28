@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ScissorsIcon as Scissors, TrashIcon as Trash, ClockIcon as Clock, MusicIcon as Music } from "../../ui/AnimatedIcons";
 import { setContextItems } from "../../ui/ContextMenu";
+import ErrorBoundary from "../../ui/ErrorBoundary";
 import { formatClock } from "../../../utils/trim";
 import { Ruler, Waveform, MORPH_S, WAVE_BASE } from "./RulerWave";
 import { useStripZoom } from "./useStripZoom";
@@ -572,7 +573,10 @@ export function Strip({ duration, storyboard, windows, start, end, others = [], 
             <AnimatePresence initial={false}>
               {rulerMode === "wave" ? (
                 <motion.div key="wave" className="absolute inset-x-0 top-0">
-                  <Waveform peaks={peaks} status={waveStatus} duration={duration} width={Math.max(1, width - HANDLE_HALF * 2)} from={vs} to={ve} windows={shownWindows} playhead={playhead} />
+                  {/* A drawing error must not take the whole app down: nothing drawn instead */}
+                  <ErrorBoundary name="waveform">
+                    <Waveform peaks={peaks} status={waveStatus} duration={duration} width={Math.max(1, width - HANDLE_HALF * 2)} from={vs} to={ve} windows={shownWindows} playhead={playhead} />
+                  </ErrorBoundary>
                 </motion.div>
               ) : (
                 <motion.div

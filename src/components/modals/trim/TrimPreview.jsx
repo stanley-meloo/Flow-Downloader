@@ -119,7 +119,14 @@ export function TrimPreview({ thumbnail, aspect, storyboard, url, getClip, windo
     const at = c.base + v.currentTime;
     const inside = ws.some(([a, b]) => at >= a && at < b - 0.1);
     if (!inside) v.currentTime = Math.max(0, ws[0][0] - c.base);
-    v.play().then(() => setPlaying(true)).catch((e) => { console.warn("[trim] preview:", e); setClipFailed(true); setPlaying(false); });
+    v.play().then(() => setPlaying(true)).catch((e) => {
+      // Interrupted by a pause (the pointer back on the timeline, a quick
+      // second click…): not a failure — just not playing.
+      if (e?.name === "AbortError") { setPlaying(false); return; }
+      console.warn("[trim] preview:", e);
+      setClipFailed(true);
+      setPlaying(false);
+    });
   };
 
   // While playing: follow the time and stay inside the selection (jump over
@@ -198,22 +205,39 @@ export function TrimPreview({ thumbnail, aspect, storyboard, url, getClip, windo
   // preview shows the frames under the pointer) and carries on by itself
   // when the pointer leaves the timeline — from where it was, or from where a
   // handle was moved to.
+  // (The resume reads the LATEST state and functions through refs: the
+  // effect's own copies are from the render where the pointer left, which
+  // could be stale and made it silently do nothing.)
   const resumeAfterScrub = useRef(false);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  const latest = useRef({});
+  latest.current = { togglePlay, startClip, covers };
   useEffect(() => {
     if (scrub != null) {
-      if (playingRef.current && !resumeAfterScrub.current) {
+      const v = videoRef.current;
+      const videoPlaying = modeRef.current === "video" && v && !v.paused;
+      if ((playingRef.current || videoPlaying) && !resumeAfterScrub.current) {
         resumeAfterScrub.current = true;
-        const v = videoRef.current;
         if (v && !v.paused) v.pause();
         setPlaying(false);
       }
-    } else if (resumeAfterScrub.current) {
-      // (the flag stays set until it plays again: no play button flashing in between)
-      requestAnimationFrame(() => { resumeAfterScrub.current = false; if (!playingRef.current) togglePlay(); });
+      return undefined;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!resumeAfterScrub.current) return undefined;
+    // (the flag stays set until it plays again: no play button flashing in between)
+    const raf = requestAnimationFrame(() => {
+      resumeAfterScrub.current = false;
+      if (playingRef.current || loadingRef.current) return;
+      const { togglePlay: toggle, startClip: start, covers: has } = latest.current;
+      // The clip is there: carry on straight away (from where it was, or the
+      // selection's start if a handle moved it out); else fetch it.
+      if (modeRef.current === "video" && videoRef.current && has(clipRef.current)) start();
+      else toggle();
+    });
+    return () => cancelAnimationFrame(raf);
   }, [scrub]);
 
   // The timeline's play button drives this player too.

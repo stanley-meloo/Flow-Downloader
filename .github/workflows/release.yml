@@ -64,9 +64,14 @@ jobs:
             target: aarch64-apple-darwin
           - platform: macos-latest
             target: x86_64-apple-darwin
-          # Ubuntu 24.04: the screen-capture library (xcap → pipewire/libspa)
-          # needs PipeWire headers newer than the ones in 22.04.
-          - platform: ubuntu-24.04
+          # Ubuntu 22.04 — the oldest LTS still supported: a program can only
+          # run on systems whose C library (glibc) is at least as new as the
+          # one it was built with, so building on 22.04 (glibc 2.35) makes the
+          # AppImage run on 22.04 and everything newer (the AppImage catalog
+          # tests exactly that). The screen capture (xcap → pipewire/libspa)
+          # needs newer PipeWire headers than 22.04 ships: they come from the
+          # PipeWire upstream PPA (see "Install Linux build dependencies").
+          - platform: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
     runs-on: ${{ matrix.platform }}
     env:
@@ -91,11 +96,13 @@ jobs:
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
+          # Newer PipeWire headers for 22.04 (xcap's pipewire/libspa bindings).
+          sudo add-apt-repository -y ppa:pipewire-debian/pipewire-upstream
           sudo apt-get update
           sudo apt-get install -y \
             build-essential file libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
             pkg-config libclang-dev libxcb1-dev libxrandr-dev libdbus-1-dev \
-            libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev xz-utils unzip \
+            libpipewire-0.3-dev libspa-0.2-dev libwayland-dev libegl-dev libgbm-dev xz-utils unzip \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
 
       # The committed Windows / macOS yt-dlp gets old between releases (sites

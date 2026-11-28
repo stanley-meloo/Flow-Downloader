@@ -92,10 +92,10 @@ export function Waveform({ peaks, status, duration, width, from, to, windows, pl
     // a power-of-two multiple of a peak's time, as fine as the bar + gap fits.
     // While zooming they slide with the time instead of shimmering.
     const pxPerSec = width / span;
+    const n = peaks.length;
     let tStep = duration / n;
     while (tStep * pxPerSec < BAR_W + BAR_GAP) tStep *= 2;
     const step = tStep * pxPerSec;
-    const n = peaks.length;
     const avail = WAVE_BASE - 1;            // tallest bar
     for (let k = Math.floor(from / tStep); k * tStep < Math.min(duration, to); k++) {
       const t0 = k * tStep, t1 = t0 + tStep;

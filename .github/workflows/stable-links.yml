@@ -8,7 +8,9 @@ name: Release installers
 #      FlowDownloader-<version>.exe                      Windows
 #      FlowDownloader-<version>-macOS-AppleSilicon.dmg   Mac (Apple chip)
 #      FlowDownloader-<version>-macOS-Intel.dmg          Mac (Intel)
-#      FlowDownloader-<version>-Linux.AppImage / .deb / .rpm
+#      FlowDownloader-<version>-x86_64.AppImage          Linux (any distro; the
+#        AppImage convention: architecture, not "Linux", in the name)
+#      FlowDownloader-<version>-Linux.deb / .rpm
 #    (+ the macOS update bundles "….app.tar.gz" and every ".sig"), and
 #    latest.json — what the app's auto-update reads — is rewritten with the
 #    new names, so updates keep working.
@@ -54,7 +56,7 @@ jobs:
               *_x64.dmg)                echo "${P}-macOS-Intel.dmg${sig}" ;;
               *_aarch64.app.tar.gz)     echo "${P}-macOS-AppleSilicon.app.tar.gz${sig}" ;;
               *_x64.app.tar.gz)         echo "${P}-macOS-Intel.app.tar.gz${sig}" ;;
-              *_amd64.AppImage)         echo "${P}-Linux.AppImage${sig}" ;;
+              *_amd64.AppImage)         echo "${P}-x86_64.AppImage${sig}" ;;
               *_amd64.deb)              echo "${P}-Linux.deb${sig}" ;;
               *.x86_64.rpm)             echo "${P}-Linux.rpm${sig}" ;;
               *) echo "" ;;
@@ -104,7 +106,8 @@ jobs:
           V="${TAG#v}"
           sed -i -E \
             -e "s#releases/download/v[0-9][0-9A-Za-z.+-]*/#releases/download/v${V}/#g" \
-            -e "s#FlowDownloader-[0-9][0-9A-Za-z.+]*(\.exe|-macOS|-Linux)#FlowDownloader-${V}\1#g" \
+            -e "s#FlowDownloader-[0-9][0-9A-Za-z.+]*(\.exe|-macOS|-Linux|-x86_64)#FlowDownloader-${V}\1#g" \
+            -e "s#FlowDownloader-${V}-Linux\.AppImage#FlowDownloader-${V}-x86_64.AppImage#g" \
             README.md
           if git diff --quiet README.md; then
             echo "README already points at $TAG"
